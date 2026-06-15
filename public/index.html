@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Task Manager</h1>
+
+    <input type="text" id="title" placeholder="Task Title">
+    <input type="text" id="status" placeholder="Status">
+    <input type="text" id="priority" placeholder="Priority">
+
+    <button onclick="addTask()">Add Task</button>
+
+    <h2>Tasks</h2>
+    <ul id="taskList"></ul>
+
+    <script>
+        async function loadTasks() {
+            const res = await fetch("http://localhost:5000/tasks");
+            const tasks = await res.json();
+
+            const list = document.getElementById("taskList");
+            list.innerHTML = "";
+
+            tasks.forEach(task => {
+                const li = document.createElement("li");
+li.innerHTML =
+`${task.title || "No Title"} - ${task.status || "No Status"} - ${task.priority || "No Priority"}
+<button onclick="deleteTask('${task._id}')">Delete</button>`;
+                list.appendChild(li);
+            });
+        }
+
+        async function addTask() {
+            const title = document.getElementById("title").value;
+            const status = document.getElementById("status").value;
+            const priority = document.getElementById("priority").value;
+
+            await fetch("http://localhost:5000/tasks", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    title,
+                    status,
+                    priority
+                })
+            });
+
+            loadTasks();
+        }
+
+        async function deleteTask(id) {
+            await fetch(`http://localhost:5000/tasks/${id}`, {
+                method: "DELETE"
+            });
+
+            loadTasks();
+        }
+
+        loadTasks();
+    </script>
+</body>
+</html>
